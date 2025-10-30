@@ -1,0 +1,7 @@
+AccountId,BusinessName,ProcessorAccountId,CustomerId,RowEndTimestamp
+60001,'Acme Corp Main Account',50001,20001,'9999-12-31 23:59:59.999'
+60002,'TechStart Primary',50002,20002,'9999-12-31 23:59:59.999'
+60003,'Business Inc Account',50003,20003,'9999-12-31 23:59:59.999'
+60004,'Enterprise Solutions Acct',50004,20004,'9999-12-31 23:59:59.999'
+60005,'Startup Ventures Main',50005,20005,'9999-12-31 23:59:59.999'
+

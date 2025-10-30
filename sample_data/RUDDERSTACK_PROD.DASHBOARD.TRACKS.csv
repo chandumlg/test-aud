@@ -1,0 +1,9 @@
+id,anonymous_id,user_id,timestamp,event
+'dash-track-001','anon-dash-301','10001','2025-06-15 09:00:00','login_success'
+'dash-track-002','anon-dash-302','10002','2025-06-16 09:00:00','login_success'
+'dash-track-003','anon-dash-303','10003','2025-06-17 09:00:00','login_success'
+'dash-track-004','anon-dash-304','10004','2025-06-18 09:00:00','login_success'
+'dash-track-005','anon-dash-305','10005','2025-06-19 09:00:00','login_success'
+'dash-track-006','anon-dash-301','10001','2025-06-15 09:30:00','dashboard_viewed'
+'dash-track-007','anon-dash-302','10002','2025-06-16 09:30:00','card_created'
+

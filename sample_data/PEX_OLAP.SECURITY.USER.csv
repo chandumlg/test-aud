@@ -1,0 +1,7 @@
+UserId,UserName,IdentityId,AllowImpersonate,UpdatedDate,StatusId
+10001,'john.doe',30001,false,'2025-06-15 10:00:00',1
+10002,'jane.smith',30002,false,'2025-06-16 10:00:00',1
+10003,'bob.johnson',30003,false,'2025-06-17 10:00:00',1
+10004,'alice.williams',30004,false,'2025-06-18 10:00:00',1
+10005,'charlie.brown',30005,false,'2025-06-19 10:00:00',1
+

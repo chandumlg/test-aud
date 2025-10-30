@@ -1,0 +1,271 @@
+===========================================
+DATA OVERVIEW HELPER - PEX Profiles Project
+===========================================
+
+Project: user_profiles
+Entities: user, pex_account, pex_customer
+Schema Version: 92
+Connection: test
+Model Folders: models/
+
+===========================================
+ENTITIES AND ID TYPES
+===========================================
+
+Entity: user
+  ID Stitcher: models/user_id_stitcher
+  ID Types:
+    - user_id
+    - anonymous_id
+    - email
+    - dashboard_user_id
+    - platform_applicant_id
+    - sfdc_lead_id
+    - sfdc_contact_id
+  Feature Views:
+    - with_user_id (id: user_id)
+    - with_registered_email (id: email)
+
+Entity: pex_account
+  ID Stitcher: models/pex_account_id_stitcher
+  ID Types:
+    - sfdc_account_id
+    - pex_business_account_id
+    - pex_business_account_number
+    - dashboard_group_id
+  Feature Views:
+    - with_business_account_id (id: pex_business_account_id)
+
+Entity: pex_customer
+  ID Stitcher: models/pex_customer_id_stitcher
+  ID Types:
+    - pex_customer_id
+
+===========================================
+INPUT MODEL TO TABLE MAPPING
+===========================================
+
+1. rsIdentifiesWWW
+   Table: RUDDERSTACK_PROD.WWW_SITE.IDENTIFIES
+   Type: RudderStack event stream
+   Occurred At: timestamp
+   IDs: email (USER_ID), anonymous_id
+
+2. rsTracksWWW
+   Table: RUDDERSTACK_PROD.WWW_SITE.TRACKS
+   Type: RudderStack event stream
+   Occurred At: timestamp
+   IDs: anonymous_id
+
+3. rsIdentifiesSTART
+   Table: RUDDERSTACK_PROD.START_SITE.IDENTIFIES
+   Type: RudderStack event stream
+   Occurred At: timestamp
+   IDs: platform_applicant_id (USER_ID), anonymous_id
+
+4. rsTracksDashboard
+   Table: RUDDERSTACK_PROD.DASHBOARD.TRACKS
+   Type: RudderStack event stream
+   Occurred At: timestamp
+   IDs: anonymous_id, dashboard_user_id (user_id)
+
+5. rsIdentifiesDashboard
+   Table: RUDDERSTACK_PROD.DASHBOARD.IDENTIFIES
+   Type: RudderStack event stream
+   Occurred At: timestamp
+   IDs: dashboard_user_id (USER_ID), anonymous_id
+
+6. sfdcLeads
+   Table: CRMDATA_SFDC.RAW.LEAD
+   Type: Salesforce dimension
+   Occurred At: "CreatedDate"
+   IDs: sfdc_lead_id (Id), email (Email), sfdc_contact_id (ConvertedContactId)
+
+7. sfdcContacts
+   Table: CRMDATA_SFDC.RAW.CONTACT
+   Type: Salesforce dimension
+   Occurred At: "CreatedDate"
+   IDs: sfdc_contact_id (Id), email (Email)
+
+8. sfdcAccounts
+   Table: CRMDATA_SFDC.RAW.ACCOUNT
+   Type: Salesforce dimension
+   Occurred At: "CreatedDate"
+   IDs: sfdc_account_id (Id), pex_business_account_id (PlatformBusinessAccountId__c), pex_business_account_number (Business_ID__c)
+
+9. pexSecurityUsers
+   Table: PEX_OLAP.SECURITY.USER
+   Type: PEX Security dimension
+   Occurred At: "UpdatedDate"
+   IDs: dashboard_user_id (UserId)
+
+10. pexSecurityGroup
+    Table: PEX_OLAP.SECURITY."GROUP"
+    Type: PEX Security dimension
+    Occurred At: "UpdatedDate"
+    IDs: dashboard_group_id (GroupId), pex_business_account_id (BusinessAccountId)
+
+11. pexSecurityGroupXUser
+    Table: PEX_OLAP.SECURITY.GROUPXUSER
+    Type: PEX Security junction table
+    IDs: dashboard_user_id (UserId), dashboard_group_id (GroupId)
+
+12. pexPlatformProductRecords
+    Table: PEX_OLTP.BUSINESS.ACCOUNT
+    Type: PEX Platform dimension
+    IDs: pex_business_account_id (BusinessAccountId)
+
+13. pexPlatformCustomers
+    Table: PEX_OLTP.BUSINESS.CUSTOMER
+    Type: PEX Platform dimension
+    IDs: pex_customer_id (PLATFORMCUSTOMERID)
+
+14. pexPlatformIdentities
+    Table: PEX_OLAP.SECURITY.IDENTITY
+    Type: PEX Platform dimension
+    IDs: pex_identity_id (IDENTITYID)
+
+15. pexPlatformIdentityContacts
+    Table: PEX_OLAP.SECURITY.IDENTITYCONTACT
+    Type: PEX Platform dimension
+    IDs: pex_identitycontact_id (IDENTITYCONTACTID)
+
+16. pexPlatformApplicantInvites
+    Table: PEX_OLTP.SECURITY.APPLICANTINVITE
+    Type: PEX Platform dimension
+    IDs: platform_applicant_id (ApplicantUserId), email (Email)
+
+===========================================
+SQL TEMPLATE MODELS
+===========================================
+
+1. pexplatforUsersToExclude
+   References: inputs/pexSecurityUsers
+   Output Columns: USERID (from UserId)
+
+2. pexCardholdersByCustomer
+   References: inputs/pexSecurityUsers, pexSecurityGroupXUser, pexSecurityGroup, 
+               pexPlatformProductRecords, pexPlatformCustomers, pexPlatformIdentities,
+               pexPlatformIdentityContacts
+   Output Columns: PlatformBUSINESSAccountId, PEXProductName, CUSTOMERNAME, 
+                   PLATFORMCUSTOMERID, UserId, UserName, FirstName, LastName,
+                   Email, AllowImpersonate
+   Compiled SQL: Material_pexCardholdersByCustomer_bb6f2af1_432.sql
+
+3. pexSecurityUsersSummarizedExcluded
+   References: models/pexCardholdersByCustomer
+   Output Columns: UserId, Email
+
+4. pexSecurityEmailsSummarizedExcluded
+   References: models/pexCardholdersByCustomer
+   Output Columns: Email
+
+5. pexSecurityCustomersSummarizedExcluded
+   References: models/pexCardholdersByCustomer
+   Output Columns: PLATFORMCUSTOMERID
+
+6. pexAppInvitesExcluded
+   References: inputs/pexPlatformApplicantInvites
+   Output Columns: ApplicantUserId
+
+7. pexAppInvitesStartSiteExcluded
+   References: inputs/rsIdentifiesSTART
+   Output Columns: ApplicantUserId (from user_id)
+
+8. pexCardholdersByCustomerExcluded
+   References: inputs/pexSecurityUsers, pexSecurityGroupXUser, pexSecurityGroup,
+               pexPlatformProductRecords, pexPlatformCustomers, pexPlatformIdentities,
+               pexPlatformIdentityContacts
+   Output Columns: Email
+
+9. sfdcContactsToExclude
+   References: inputs/sfdcContacts, sfdcAccounts
+   Output Columns: Id, email
+
+===========================================
+ENTITY VARS FROM profiles.yaml
+===========================================
+
+Entity: user
+Var Group: default_vars
+
+1. platform_customer_id
+   From: models/pexCardholdersByCustomer
+   Select: min(PLATFORMCUSTOMERID)
+   Column Used: PLATFORMCUSTOMERID
+
+2. platform_customer_name
+   From: models/pexCardholdersByCustomer
+   Select: first_value(CUSTOMERNAME)
+   Column Used: CUSTOMERNAME
+   Window: order by PLATFORMCUSTOMERID asc
+
+3. last_dashboard_login
+   From: inputs/rsTracksDashboard
+   Select: max(cast(timestamp as date))
+   Column Used: timestamp
+
+4. first_dashboard_login
+   From: inputs/rsTracksDashboard
+   Select: min(cast(timestamp as date))
+   Where: event = 'login_success'
+   Columns Used: timestamp, event
+
+5. has_dashboard_login
+   From: inputs/rsTracksDashboard
+   Select: IFF(count(*) > 0, 1, 0)
+   Where: event = 'login_success'
+   Column Used: event
+
+===========================================
+COLUMN DISCOVERY SOURCES
+===========================================
+
+1. YAML-based discovery:
+   - inputs.yaml: ids.select fields
+   - sql_models.yaml: SELECT clauses in single_sql
+   - profiles.yaml: entity_var select and where clauses
+
+2. SQL-based discovery:
+   - Material_pexCardholdersByCustomer_bb6f2af1_432.sql (explicit columns)
+   - Material_rsTracksDashboard_var_table_b0811b42_432.sql (SELECT *)
+   - Other compiled SQL files in output/postgres/seq_no/432/compile/
+
+===========================================
+ANALYSIS NOTES
+===========================================
+
+1. RudderStack event tables (IDENTIFIES, TRACKS) likely follow standard schema:
+   - Core columns: id, anonymous_id, user_id, timestamp, context_*, event, properties
+   
+2. PEX tables use a mix of casing conventions:
+   - Some use "QuotedCamelCase" (e.g., "UserId", "UpdatedDate")
+   - Some use ALLCAPS (e.g., PLATFORMCUSTOMERID, CUSTOMERNAME)
+   
+3. Temporal validity columns found:
+   - RowEndTimestamp (used for SCD Type 2 filtering)
+   - Filter condition: >= '9999-12-31 23:59:59.999' for current records
+
+4. Email filtering patterns:
+   - Extensive filtering of internal emails (@pexcard.com, @softjourn.com)
+   - Test customer filtering (Postmates, Shipt, Flutterwave)
+   
+5. Join patterns in pexCardholdersByCustomer show relationships:
+   - USER -> GROUPXUSER -> GROUP -> ACCOUNT -> CUSTOMER
+   - USER -> IDENTITY -> IDENTITYCONTACT (for email)
+
+===========================================
+DATA GENERATION STRATEGY
+===========================================
+
+For small dataset (5 rows each):
+- Create 5 users with diverse patterns
+- Create supporting dimension records
+- Ensure referential integrity across tables
+- Use simple date patterns (no incremental complexity)
+- Date range: 2025-06-15 to 2025-06-20 (6 days)
+- Quote all string values in CSVs
+- Leave numeric/boolean values unquoted
+
+===========================================
+

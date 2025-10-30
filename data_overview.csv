@@ -1,0 +1,72 @@
+fully_qualified_table_name,column_name,data_type,example_values,other_metadata
+RUDDERSTACK_PROD.WWW_SITE.IDENTIFIES,id,string,'abc123'|'def456',Primary key for the event
+RUDDERSTACK_PROD.WWW_SITE.IDENTIFIES,anonymous_id,string,'anon-123'|'anon-456',Anonymous user identifier
+RUDDERSTACK_PROD.WWW_SITE.IDENTIFIES,user_id,string,'user@example.com'|'test@company.com',User email used as ID
+RUDDERSTACK_PROD.WWW_SITE.IDENTIFIES,timestamp,timestamp,'2025-06-15 10:30:00'|'2025-06-16 14:20:00',Event timestamp (occurred_at)
+RUDDERSTACK_PROD.WWW_SITE.IDENTIFIES,context_page_url,string,'https://www.pexcard.com/pricing',Page URL context
+RUDDERSTACK_PROD.WWW_SITE.IDENTIFIES,context_page_referrer,string,'https://google.com',Page referrer context
+RUDDERSTACK_PROD.WWW_SITE.TRACKS,id,string,'track123'|'track456',Primary key for the event
+RUDDERSTACK_PROD.WWW_SITE.TRACKS,anonymous_id,string,'anon-123'|'anon-456',Anonymous user identifier
+RUDDERSTACK_PROD.WWW_SITE.TRACKS,timestamp,timestamp,'2025-06-15 10:35:00'|'2025-06-16 14:25:00',Event timestamp (occurred_at)
+RUDDERSTACK_PROD.WWW_SITE.TRACKS,event,string,'page_viewed'|'button_clicked',Event name
+RUDDERSTACK_PROD.WWW_SITE.TRACKS,context_page_url,string,'https://www.pexcard.com/features',Page URL context
+RUDDERSTACK_PROD.START_SITE.IDENTIFIES,id,string,'start123'|'start456',Primary key for the event
+RUDDERSTACK_PROD.START_SITE.IDENTIFIES,anonymous_id,string,'anon-789'|'anon-101',Anonymous user identifier
+RUDDERSTACK_PROD.START_SITE.IDENTIFIES,user_id,string,'100001'|'100002',Platform applicant user ID
+RUDDERSTACK_PROD.START_SITE.IDENTIFIES,timestamp,timestamp,'2025-06-15 11:00:00'|'2025-06-16 15:00:00',Event timestamp (occurred_at)
+RUDDERSTACK_PROD.START_SITE.IDENTIFIES,context_page_url,string,'https://start.pexcard.com/apply',Page URL context (filtered for start.pexcard.com)
+RUDDERSTACK_PROD.START_SITE.IDENTIFIES,context_page_referrer,string,'https://dashboard.pexcard.com/',Page referrer context (used in exclusion model)
+RUDDERSTACK_PROD.DASHBOARD.TRACKS,id,string,'dash123'|'dash456',Primary key for the event
+RUDDERSTACK_PROD.DASHBOARD.TRACKS,anonymous_id,string,'anon-dash-1'|'anon-dash-2',Anonymous user identifier
+RUDDERSTACK_PROD.DASHBOARD.TRACKS,user_id,string,'10001'|'10002',Dashboard user ID
+RUDDERSTACK_PROD.DASHBOARD.TRACKS,timestamp,timestamp,'2025-06-15 09:00:00'|'2025-06-16 09:30:00',Event timestamp (occurred_at); used for login tracking
+RUDDERSTACK_PROD.DASHBOARD.TRACKS,event,string,'login_success'|'dashboard_viewed',Event name; login_success used in entity vars
+RUDDERSTACK_PROD.DASHBOARD.IDENTIFIES,id,string,'ident123'|'ident456',Primary key for the event
+RUDDERSTACK_PROD.DASHBOARD.IDENTIFIES,anonymous_id,string,'anon-dash-3'|'anon-dash-4',Anonymous user identifier
+RUDDERSTACK_PROD.DASHBOARD.IDENTIFIES,user_id,string,'10001'|'10002',Dashboard user ID (must not be null)
+RUDDERSTACK_PROD.DASHBOARD.IDENTIFIES,timestamp,timestamp,'2025-06-15 08:55:00'|'2025-06-16 09:25:00',Event timestamp (occurred_at)
+CRMDATA_SFDC.RAW.LEAD,Id,string,'00Q1234567890ABC'|'00Q9876543210XYZ',Salesforce Lead ID (18 char)
+CRMDATA_SFDC.RAW.LEAD,Email,string,'lead@company.com'|'prospect@business.org',Lead email address
+CRMDATA_SFDC.RAW.LEAD,ConvertedContactId,string,'0031234567890ABC'|null,Salesforce Contact ID after conversion
+CRMDATA_SFDC.RAW.LEAD,CreatedDate,timestamp,'2025-06-15 12:00:00'|'2025-06-16 13:00:00',Lead creation date (occurred_at)
+CRMDATA_SFDC.RAW.CONTACT,Id,string,'0031234567890ABC'|'0039876543210XYZ',Salesforce Contact ID (18 char)
+CRMDATA_SFDC.RAW.CONTACT,Email,string,'contact@company.com'|'user@business.org',Contact email address
+CRMDATA_SFDC.RAW.CONTACT,AccountId,string,'0011234567890ABC'|'0019876543210XYZ',Salesforce Account ID; used in sfdcContactsToExclude
+CRMDATA_SFDC.RAW.CONTACT,Platform_Applicant_UserId__c,integer,100001|100002,Custom field: Platform applicant user ID (commented out in config)
+CRMDATA_SFDC.RAW.CONTACT,CreatedDate,timestamp,'2025-06-15 12:30:00'|'2025-06-16 13:30:00',Contact creation date (occurred_at)
+CRMDATA_SFDC.RAW.ACCOUNT,Id,string,'0011234567890ABC'|'0019876543210XYZ',Salesforce Account ID (18 char)
+CRMDATA_SFDC.RAW.ACCOUNT,PlatformBusinessAccountId__c,integer,50001|50002,Custom field: PEX Platform Business Account ID
+CRMDATA_SFDC.RAW.ACCOUNT,Business_ID__c,string,'1000001'|'1000002',Custom field: PEX Business Account Number
+CRMDATA_SFDC.RAW.ACCOUNT,PlatformCustomerId__c,integer,20001|20002,Custom field: PEX Platform Customer ID (used in sfdcContactsToExclude)
+CRMDATA_SFDC.RAW.ACCOUNT,RootCustomerId__c,integer,20001|20003,Custom field: Root Customer ID (used in sfdcContactsToExclude with COALESCE)
+CRMDATA_SFDC.RAW.ACCOUNT,CreatedDate,timestamp,'2025-06-15 11:30:00'|'2025-06-16 12:30:00',Account creation date (occurred_at)
+PEX_OLAP.SECURITY.USER,UserId,integer,10001|10002,Dashboard user ID; quoted column name
+PEX_OLAP.SECURITY.USER,UserName,string,'user001'|'user002',Dashboard username; used in pexCardholdersByCustomer
+PEX_OLAP.SECURITY.USER,IdentityId,integer,30001|30002,Identity ID foreign key; used to join IDENTITY table
+PEX_OLAP.SECURITY.USER,AllowImpersonate,boolean,true|false,Flag for impersonation permission; used in filtering
+PEX_OLAP.SECURITY.USER,UpdatedDate,timestamp,'2025-06-15 10:00:00'|'2025-06-16 11:00:00',Last update timestamp (occurred_at)
+PEX_OLAP.SECURITY.USER,StatusId,integer,1|2,User status (1=active); used in commented filter
+PEX_OLAP.SECURITY.GROUP,GroupId,integer,40001|40002,Dashboard group ID; quoted column name
+PEX_OLAP.SECURITY.GROUP,BusinessAccountId,integer,50001|50002,PEX business account ID; used to join ACCOUNT table
+PEX_OLAP.SECURITY.GROUP,GroupType,integer,0|1,Group type (0=system group); used in filtering
+PEX_OLAP.SECURITY.GROUP,UpdatedDate,timestamp,'2025-06-15 10:00:00'|'2025-06-16 11:00:00',Last update timestamp (occurred_at)
+PEX_OLAP.SECURITY.GROUPXUSER,UserId,integer,10001|10002,Dashboard user ID; junction table foreign key
+PEX_OLAP.SECURITY.GROUPXUSER,GroupId,integer,40001|40002,Dashboard group ID; junction table foreign key
+PEX_OLTP.BUSINESS.ACCOUNT,AccountId,integer,60001|60002,PEX Platform Business Account ID; also called ProcessorAccountId in joins
+PEX_OLTP.BUSINESS.ACCOUNT,BusinessName,string,'Acme Corp'|'TechStart Inc',Business name; becomes PEXProductName in pexCardholdersByCustomer
+PEX_OLTP.BUSINESS.ACCOUNT,ProcessorAccountId,integer,50001|50002,Processor account ID; joined with GROUP.BusinessAccountId
+PEX_OLTP.BUSINESS.ACCOUNT,CustomerId,integer,20001|20002,Customer ID foreign key; joined with CUSTOMER.PLATFORMCUSTOMERID
+PEX_OLTP.BUSINESS.ACCOUNT,RowEndTimestamp,timestamp,'9999-12-31 23:59:59.999'|'2025-06-01 10:00:00',SCD Type 2 end timestamp; filtered >= 9999-12-31 for current records
+PEX_OLTP.BUSINESS.CUSTOMER,PLATFORMCUSTOMERID,integer,20001|20002,Platform customer ID; used in entity var platform_customer_id
+PEX_OLTP.BUSINESS.CUSTOMER,CUSTOMERNAME,string,'Customer Alpha'|'Customer Beta',Customer name; used in entity var platform_customer_name and filtering
+PEX_OLTP.BUSINESS.CUSTOMER,RowEndTimestamp,timestamp,'9999-12-31 23:59:59.999'|'2025-06-01 10:00:00',SCD Type 2 end timestamp; filtered >= 9999-12-31 for current records
+PEX_OLAP.SECURITY.IDENTITY,IdentityId,integer,30001|30002,Identity ID; joined from USER.IdentityId
+PEX_OLAP.SECURITY.IDENTITY,FirstName,string,'John'|'Jane',First name; returned in pexCardholdersByCustomer
+PEX_OLAP.SECURITY.IDENTITY,LastName,string,'Doe'|'Smith',Last name; returned in pexCardholdersByCustomer
+PEX_OLAP.SECURITY.IDENTITYCONTACT,IdentityId,integer,30001|30002,Identity ID foreign key; joined with IDENTITY.IdentityId
+PEX_OLAP.SECURITY.IDENTITYCONTACT,IDENTITYCONTACTID,integer,70001|70002,Identity contact ID
+PEX_OLAP.SECURITY.IDENTITYCONTACT,ContactInfo,string,'user@example.com'|'test@company.com',Contact info (email when ContactTypeId=5); lowercased for Email output
+PEX_OLAP.SECURITY.IDENTITYCONTACT,ContactTypeId,integer,5|1,Contact type ID (5=email); filtered for email type
+PEX_OLTP.SECURITY.APPLICANTINVITE,ApplicantUserId,integer,100001|100002,Platform applicant user ID
+PEX_OLTP.SECURITY.APPLICANTINVITE,Email,string,'applicant@example.com'|'invite@company.com',Applicant email address
+

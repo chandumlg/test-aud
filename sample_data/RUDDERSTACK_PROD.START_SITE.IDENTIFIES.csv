@@ -1,0 +1,7 @@
+id,anonymous_id,user_id,timestamp,context_page_url,context_page_referrer
+'start-id-001','anon-start-201','100001','2025-06-15 11:00:00','https://start.pexcard.com/apply','https://www.pexcard.com/pricing'
+'start-id-002','anon-start-202','100002','2025-06-16 11:00:00','https://start.pexcard.com/apply','https://www.pexcard.com/features'
+'start-id-003','anon-start-203','100003','2025-06-17 11:00:00','https://start.pexcard.com/apply/step2','https://start.pexcard.com/apply'
+'start-id-004','anon-start-204','100004','2025-06-18 11:00:00','https://start.pexcard.com/apply','https://google.com/search'
+'start-id-005','anon-start-205','100005','2025-06-19 11:00:00','https://start.pexcard.com/apply/step2','https://start.pexcard.com/apply'
+

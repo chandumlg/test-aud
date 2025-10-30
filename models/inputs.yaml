@@ -1,0 +1,195 @@
+# This is a sample file, for detailed reference see: https://www.rudderstack.com/docs/profiles/overview/
+inputs:
+  - name: rsIdentifiesWWW
+    app_defaults:
+      csv: sample_data/RUDDERSTACK_PROD.WWW_SITE.IDENTIFIES.csv
+      occurred_at_col: timestamp
+      ids:
+        - select: lower(USER_ID)
+          type: email
+          entity: user
+        - select: anonymous_id
+          type: anonymous_id
+          entity: user
+    where: USER_ID is not null
+
+  - name: rsTracksWWW
+    app_defaults:
+      csv: sample_data/RUDDERSTACK_PROD.WWW_SITE.TRACKS.csv
+      occurred_at_col: timestamp
+      ids:
+        - select: anonymous_id
+          type: anonymous_id
+          entity: user
+    
+
+  - name: rsIdentifiesSTART
+    app_defaults:
+      csv: sample_data/RUDDERSTACK_PROD.START_SITE.IDENTIFIES.csv   # This source filteres traffic to our prod start site only.csv
+      occurred_at_col: timestamp      
+      ids:
+        - select: CAST(USER_ID AS text)  # "user_id"       
+          type: platform_applicant_id
+          entity: user
+        - select: anonymous_id
+          type: anonymous_id
+          entity: user
+    where: CONTEXT_PAGE_URL like 'https://start.pexcard.com%' and user_id is not null 
+
+  - name: rsTracksDashboard
+    app_defaults:
+      csv: sample_data/RUDDERSTACK_PROD.DASHBOARD.TRACKS.csv
+      occurred_at_col: timestamp
+      ids:
+        - select: anonymous_id
+          type: anonymous_id
+          entity: user
+        - select: user_id
+          type: dashboard_user_id
+          entity: user    
+     
+
+          
+  - name: rsIdentifiesDashboard
+    app_defaults:
+      csv: sample_data/RUDDERSTACK_PROD.DASHBOARD.IDENTIFIES.csv
+      occurred_at_col: timestamp
+      ids:
+        - select: USER_ID
+          type: dashboard_user_id
+          entity: user
+        - select: anonymous_id
+          type: anonymous_id
+          entity: user
+    where: user_id is not null 
+
+
+  - name: sfdcLeads
+    app_defaults:
+      csv: sample_data/CRMDATA_SFDC.RAW.LEAD.csv
+      occurred_at_col: CreatedDate
+      ids:
+        - select: Id
+          type: sfdc_lead_id
+          entity: user
+        - select: lower(Email)
+          type: email
+          entity: user  
+        - select: ConvertedContactId
+          type: sfdc_contact_id
+          entity: user
+        #- select: ConvertedAccountId
+        #  type: sfdc_account_id
+        #  entity: pex_account        
+    where: lower(Email) is not null and lower(Email) not like '%@%pexcard.com' and lower(Email) not like '%@%softjourn.com'
+
+
+  - name: sfdcContacts
+    app_defaults:
+      csv: sample_data/CRMDATA_SFDC.RAW.CONTACT.csv
+      occurred_at_col: CreatedDate
+      ids:
+        - select: Id
+          type: sfdc_contact_id
+          entity: user
+        - select: lower(Email)
+          type: email
+          entity: user 
+        # exclude from model to avoid over-stitching.  
+        #- select: CAST(CAST("Platform_Applicant_UserId__c" AS INT) AS STRING)
+        #  type: platform_applicant_id
+        #  entity: user
+    where: lower(Email) is not null and lower(Email) not like '%@%pexcard.com' and lower(Email) not like '%@%softjourn.com'
+
+  - name: sfdcAccounts
+    app_defaults:
+      csv: sample_data/CRMDATA_SFDC.RAW.ACCOUNT.csv
+      occurred_at_col: CreatedDate
+      ids:
+        - select: Id
+          type: sfdc_account_id
+          entity: pex_account
+        - select: CAST(CAST(PlatformBusinessAccountId__c AS INT) AS text)
+          type: pex_business_account_id
+          entity: pex_account
+        - select: Business_ID__c
+          type: pex_business_account_number
+          entity: pex_account
+
+  - name: pexSecurityUsers
+    app_defaults:
+      csv: sample_data/PEX_OLAP.SECURITY.USER.csv
+      occurred_at_col: UpdatedDate
+      ids:
+        - select: UserId
+          type: dashboard_user_id
+          entity: user
+
+
+  - name: pexSecurityGroup
+    app_defaults:
+      csv: sample_data/PEX_OLAP.SECURITY.GROUP.csv
+      occurred_at_col: UpdatedDate
+      ids:
+        - select: GroupId
+          type: dashboard_group_id
+          entity: pex_account
+        - select: BusinessAccountId
+          type: pex_business_account_id
+          entity: pex_account
+
+  - name: pexSecurityGroupXUser
+    app_defaults:
+      csv: sample_data/PEX_OLAP.SECURITY.GROUPXUSER.csv
+      ids:
+        - select: UserId
+          type: dashboard_user_id
+          entity: user
+        - select: GroupId
+          type: dashboard_group_id
+          entity: pex_account
+
+  - name: pexPlatformProductRecords
+    app_defaults:
+      csv: sample_data/PEX_OLTP.BUSINESS.ACCOUNT.csv
+      ids:
+        - select: BusinessAccountId
+          type: pex_business_account_id
+          entity: pex_account
+
+  - name: pexPlatformCustomers
+    app_defaults:
+      csv: sample_data/PEX_OLTP.BUSINESS.CUSTOMER.csv
+      ids:
+        - select: PLATFORMCUSTOMERID
+          type: pex_customer_id
+          entity: pex_account
+
+  - name: pexPlatformIdentities
+    app_defaults:
+      csv: sample_data/PEX_OLAP.SECURITY.IDENTITY.csv
+      ids:
+        - select: IDENTITYID
+          type: pex_identity_id
+          entity: user
+    
+
+  - name: pexPlatformIdentityContacts
+    app_defaults:
+      csv: sample_data/PEX_OLAP.SECURITY.IDENTITYCONTACT.csv
+      ids:
+        - select: IDENTITYCONTACTID
+          type: pex_identitycontact_id
+          entity: user
+
+  - name: pexPlatformApplicantInvites
+    app_defaults:
+      csv: sample_data/PEX_OLTP.SECURITY.APPLICANTINVITE.csv
+      ids:
+        - select: CAST(ApplicantUserId AS text) 
+          type: platform_applicant_id
+          entity: user
+        - select: LOWER(Email)
+          type: email
+          entity: user
+    where: CAST(ApplicantUserId AS text) is not null 

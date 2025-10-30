@@ -1,0 +1,328 @@
+models:
+  - name: pexplatforUsersToExclude # Used in 
+    model_type: sql_template
+    model_spec:
+      materialization:
+          run_type: discrete
+      single_sql: |
+        {% with filtered_user_ids = this.DeRef("inputs/pexSecurityUsers") %}
+          --- SELECT CAST("UserId" AS STRING) as USERID FROM {{filtered_user_ids}} WHERE REGEXP_LIKE("UserName", '^pa\\d{14}$') and AllowImpersonate = TRUE
+          SELECT CAST(UserId AS text) as USERID FROM {{filtered_user_ids}} WHERE AllowImpersonate = TRUE
+        {% endwith %}
+      ids:
+        - select: USER_ID
+          type: dashboard_user_id
+          entity: user
+
+  - name: pexCardholdersByCustomer # Used in 
+    model_type: sql_template
+    model_spec:
+      materialization:
+          run_type: discrete
+      single_sql: |
+        {% with pexSecurityUsers = this.DeRef("inputs/pexSecurityUsers") pexSecurityGroupXUser = this.DeRef("inputs/pexSecurityGroupXUser") pexSecurityGroup = this.DeRef("inputs/pexSecurityGroup") pexPlatformProductRecords = this.DeRef("inputs/pexPlatformProductRecords")  pexPlatformCustomers = this.DeRef("inputs/pexPlatformCustomers") pexPlatformIdentities = this.DeRef("inputs/pexPlatformIdentities") pexPlatformIdentityContacts = this.DeRef("inputs/pexPlatformIdentityContacts") %}
+          SELECT 
+              -- Group.BUSINESSAccountId,
+              ACCOUNT.AccountId AS PlatformBUSINESSAccountId,
+              ACCOUNT.BusinessName AS PEXProductName,
+              CUST.CUSTOMERNAME AS CUSTOMERNAME,
+              CAST(CUST.PLATFORMCUSTOMERID AS text) as PLATFORMCUSTOMERID,
+              CAST(USERR.UserId AS text) as UserId,
+              USERR.UserName as UserName,
+              tblIdentity.FirstName,
+              tblIdentity.LastName,
+              LOWER(tblIDENTITYCONTACT.ContactInfo) as Email,
+              USERR.AllowImpersonate as AllowImpersonate
+          FROM {{pexSecurityUsers}} USERR
+
+          JOIN {{pexSecurityGroupXUser}} GROUPXUSER
+          ON USERR.UserId = GROUPXUSER.UserId
+          
+          
+          JOIN {{pexSecurityGroup}} GROUPP
+          ON GROUPXUSER.GroupId = GROUPP.GroupId
+          
+          JOIN {{pexPlatformProductRecords}} ACCOUNT
+          on GROUPP.BusinessAccountId = ACCOUNT.ProcessorAccountId AND ACCOUNT.RowEndTimestamp >= '9999-12-31 23:59:59.999'
+
+          JOIN {{pexPlatformCustomers}} CUST
+          on ACCOUNT.CustomerId = CUST.PLATFORMCUSTOMERID AND CUST.RowEndTimestamp >= '9999-12-31 23:59:59.999'
+
+          JOIN {{pexPlatformIdentities}} tblIdentity
+          on USERR.IdentityId = tblIdentity.IdentityId
+          
+          JOIN {{pexPlatformIdentityContacts}} tblIDENTITYCONTACT
+          on tblIdentity.IdentityId  = tblIDENTITYCONTACT.IdentityId and tblIDENTITYCONTACT.ContactTypeId = 5 -- email type
+
+          WHERE 
+              tblIDENTITYCONTACT.ContactInfo IS NOT NULL
+
+
+          GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+        {% endwith %}
+      ids:
+        - select: UserId
+          type: dashboard_user_id
+          entity: user
+        - select: Email
+          type: email
+          entity: user
+        - select: PLATFORMCUSTOMERID
+          type: pex_customer_id
+          entity: pex_customer
+
+  - name: pexSecurityUsersSummarizedExcluded
+    model_type: sql_template
+    model_spec:
+      materialization:
+          run_type: discrete
+      single_sql: |
+        {% with pexCardholdersByCustomer = this.DeRef("models/pexCardholdersByCustomer")  %}
+          SELECT 
+              UserId,
+              Email
+
+          FROM {{pexCardholdersByCustomer}} USERR
+          WHERE 
+              AllowImpersonate = TRUE -- do not include PEX Staff Users / Internal Admins 
+              OR LOWER(Email) like '%pexcard%'
+              OR LOWER(Email) like '%softjourn%'
+              OR LOWER(Email) like '%@postmates.com'
+              OR LOWER(Email) like '%@shipt.com'
+              OR LOWER(Email) like '%@flutterwavego.com'
+              OR CUSTOMERNAME = 'PEX'
+              OR lower(CUSTOMERNAME) LIKE '%postmates%'
+              OR lower(CUSTOMERNAME) LIKE '%shipt%'          
+
+          GROUP BY 1, 2
+        {% endwith %}
+      ids:
+        - select: UserId
+          type: dashboard_user_id
+          entity: user
+        - select: Email
+          type: email
+          entity: user
+
+  - name: pexSecurityEmailsSummarizedExcluded
+    model_type: sql_template
+    model_spec:
+      materialization:
+          run_type: discrete
+      single_sql: |
+        {% with pexCardholdersByCustomer = this.DeRef("models/pexCardholdersByCustomer")  %}
+          SELECT 
+              Email
+
+          FROM {{pexCardholdersByCustomer}} USERR
+          WHERE 
+              LOWER(Email) like '%pexcard%'
+              OR LOWER(Email) like '%softjourn%'
+              OR LOWER(Email) like '%@postmates.com'
+              OR LOWER(Email) like '%@shipt.com'
+              OR LOWER(Email) like '%@flutterwavego.com'
+              OR CUSTOMERNAME = 'PEX'
+              OR lower(CUSTOMERNAME)  LIKE '%postmates%'
+              OR lower(CUSTOMERNAME)  LIKE '%shipt%'          
+
+          GROUP BY 1
+        {% endwith %}
+      ids:
+        - select: UserId
+          type: dashboard_user_id
+          entity: user
+        - select: Email
+          type: email
+          entity: user
+
+
+  - name: pexSecurityCustomersSummarizedExcluded
+    model_type: sql_template
+    model_spec:
+      materialization:
+          run_type: discrete
+      single_sql: |
+        {% with pexCardholdersByCustomer = this.DeRef("models/pexCardholdersByCustomer")  %}
+          SELECT 
+              PLATFORMCUSTOMERID
+
+          FROM {{pexCardholdersByCustomer}} USERR
+          WHERE 
+              CUSTOMERNAME = 'PEX'
+              OR lower(CUSTOMERNAME) NOT LIKE '%postmates%'
+              OR lower(CUSTOMERNAME) NOT LIKE '%shipt%'          
+
+          GROUP BY 1
+        {% endwith %}
+      ids:
+        - select: PLATFORMCUSTOMERID
+          type: pex_customer_id
+          entity: pex_customer
+
+
+  - name: pexAppInvitesExcluded
+    model_type: sql_template
+    model_spec:
+      materialization:
+          run_type: discrete
+      single_sql: |
+        {% with pexPlatformApplicantInvites = this.DeRef("inputs/pexPlatformApplicantInvites")  %}
+          SELECT 
+              CAST(ApplicantUserId AS text) as ApplicantUserId
+
+          FROM {{pexPlatformApplicantInvites}} 
+          WHERE 
+              lower(Email) LIKE '%@%pexcard.com'
+              OR lower(Email) LIKE '%@%softjourn.com'        
+
+          GROUP BY 1
+        {% endwith %}
+      ids:
+        - select: ApplicantUserId
+          type: platform_applicant_id
+          entity: user
+
+# applicant ids from start site, referred via dashboard are excluded due to inability to determine if ids are applicant ids or dashboard user ids
+  - name: pexAppInvitesStartSiteExcluded
+    model_type: sql_template
+    model_spec:
+      materialization:
+          run_type: discrete
+      single_sql: |
+        {% with rsIdentifiesSTART = this.DeRef("inputs/rsIdentifiesSTART")  %}
+          SELECT 
+              user_id as ApplicantUserId
+
+          FROM {{rsIdentifiesSTART}} 
+          WHERE 
+              CONTEXT_PAGE_REFERRER = 'https://dashboard.pexcard.com/'
+
+          GROUP BY 1
+        {% endwith %}
+      ids:
+        - select: ApplicantUserId
+          type: platform_applicant_id
+          entity: user
+
+
+#  - name: logged_in_dashboard_users
+#    model_type: entity_cohort
+#    model_spec:
+#      extends: user/all
+#      materialization:
+#        output_type: view
+#      filter_expression:
+#        AND:
+#          - "{{ user.has_dashboard_login }} = 1"
+#      feature_views:
+#        - id: email
+#          name: logged_in_dashboard_users_by_email
+
+
+  - name: pexCardholdersByCustomerExcluded # Used in 
+    model_type: sql_template
+    model_spec:
+      materialization:
+          run_type: discrete
+      single_sql: |
+        {% with pexSecurityUsers = this.DeRef("inputs/pexSecurityUsers") pexSecurityGroupXUser = this.DeRef("inputs/pexSecurityGroupXUser") pexSecurityGroup = this.DeRef("inputs/pexSecurityGroup") pexPlatformProductRecords = this.DeRef("inputs/pexPlatformProductRecords")  pexPlatformCustomers = this.DeRef("inputs/pexPlatformCustomers") pexPlatformIdentities = this.DeRef("inputs/pexPlatformIdentities") pexPlatformIdentityContacts = this.DeRef("inputs/pexPlatformIdentityContacts") %}
+          SELECT
+            LOWER(tblIDENTITYCONTACT.ContactInfo) AS Email
+          FROM {{pexSecurityUsers}} USERR
+          JOIN {{pexSecurityGroupXUser}} GROUPXUSER
+            ON USERR.UserId = GROUPXUSER.UserId
+          JOIN {{pexSecurityGroup}} GROUPP
+            ON GROUPXUSER.GroupId = GROUPP.GroupId
+          JOIN {{pexPlatformProductRecords}} ACCOUNT
+            ON GROUPP.BusinessAccountId = ACCOUNT.ProcessorAccountId
+          AND ACCOUNT.RowEndTimestamp >= '9999-12-31 23:59:59.999'
+          JOIN {{pexPlatformCustomers}} CUST
+            ON ACCOUNT.CustomerId = CUST.PLATFORMCUSTOMERID
+          AND CUST.RowEndTimestamp >= '9999-12-31 23:59:59.999'
+          JOIN {{pexPlatformIdentities}} tblIdentity
+            ON USERR.IdentityId = tblIdentity.IdentityId
+          JOIN {{pexPlatformIdentityContacts}} tblIDENTITYCONTACT
+            ON tblIdentity.IdentityId = tblIDENTITYCONTACT.IdentityId
+          AND tblIDENTITYCONTACT.ContactTypeId = 5
+          WHERE
+            USERR.AllowImpersonate = FALSE
+            AND GROUPP.GroupType = 0
+            AND tblIDENTITYCONTACT.ContactInfo IS NOT NULL
+          GROUP BY
+            LOWER(tblIDENTITYCONTACT.ContactInfo)
+          HAVING
+            COUNT(DISTINCT CUST.PLATFORMCUSTOMERID) > 1
+        {% endwith %}
+      ids:
+        - select: Email
+          type: email
+          entity: user
+          
+
+  - name: sfdcContactsToExclude # Used in 
+    model_type: sql_template
+    model_spec:
+      materialization:
+          run_type: discrete
+      single_sql: |
+        {% with sfdcContacts = this.DeRef("inputs/sfdcContacts") sfdcAccounts = this.DeRef("inputs/sfdcAccounts") %}
+          SELECT 
+              c.Id AS Id,
+              LOWER(c.Email) AS email
+          FROM {{sfdcContacts}} c
+          JOIN (
+              SELECT 
+                  LOWER(c.Email) AS email
+              FROM {{sfdcContacts}} c
+              JOIN {{sfdcAccounts}} a
+                  ON c.AccountId = a.Id
+              WHERE a.PlatformCustomerId__c > 1
+                AND c.Email IS NOT NULL
+              GROUP BY 1
+              HAVING COUNT(DISTINCT COALESCE(a.RootCustomerId__c, a.PlatformCustomerId__c)) > 1
+          ) mee
+            ON mee.email = LOWER(c.Email)
+        {% endwith %}
+      ids:
+        - select: "USER_ID"
+          type: dashboard_user_id
+          entity: user
+
+  - name: user_id_stitcher
+    model_type: id_stitcher
+    model_spec:
+      entity_key: user
+      materialization:
+          run_type: discrete
+      edge_sources:
+        - from: inputs/rsIdentifiesWWW
+        - from: inputs/rsIdentifiesSTART
+        - from: inputs/rsIdentifiesDashboard
+        - from: inputs/pexPlatformApplicantInvites
+        - from: models/pexCardholdersByCustomer
+        - from: inputs/sfdcLeads
+        - from: inputs/sfdcContacts
+
+  - name: pex_account_id_stitcher
+    model_type: id_stitcher
+    model_spec:
+      entity_key: pex_account
+      materialization:
+          run_type: discrete
+      edge_sources:
+        #- from: inputs/sfdcContacts
+        #- from: inputs/pexSecurityGroup
+        #- from: inputs/pexSecurityGroupXUser
+
+  - name: pex_customer_id_stitcher
+    model_type: id_stitcher
+    model_spec:
+      entity_key: pex_customer
+      materialization:
+          run_type: discrete
+      edge_sources:
+        #- from: inputs/sfdcContacts
+        #- from: inputs/pexSecurityGroup
+        #- from: inputs/pexSecurityGroupXUser
+
+

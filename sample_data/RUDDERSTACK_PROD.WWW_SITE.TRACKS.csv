@@ -1,0 +1,7 @@
+id,anonymous_id,timestamp,event,context_page_url
+'www-track-001','anon-www-101','2025-06-15 10:35:00','page_viewed','https://www.pexcard.com/pricing'
+'www-track-002','anon-www-102','2025-06-16 10:35:00','button_clicked','https://www.pexcard.com/features'
+'www-track-003','anon-www-103','2025-06-17 10:35:00','page_viewed','https://www.pexcard.com/pricing'
+'www-track-004','anon-www-104','2025-06-18 10:35:00','form_submitted','https://www.pexcard.com/contact'
+'www-track-005','anon-www-105','2025-06-19 10:35:00','page_viewed','https://www.pexcard.com/features'
+

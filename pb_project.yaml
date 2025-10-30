@@ -1,0 +1,165 @@
+# Project name
+name: user_profiles
+
+# Project's yaml schema version
+schema_version: 92
+
+# WH Connection to use.
+connection: test
+
+# Model folders to use.
+model_folders:
+  - models
+
+# Entities in this project and their ids.
+entities:
+  - name: user
+    id_stitcher: models/user_id_stitcher
+    id_types:
+      - user_id
+      - anonymous_id
+      - email
+      - dashboard_user_id
+      - platform_applicant_id
+      - sfdc_lead_id
+      - sfdc_contact_id
+
+    feature_views:
+      using_ids:
+        - id: user_id
+          name: with_user_id
+        - id: email
+          # Uncomment to customize the name of feature view model, defaults to with_email.
+          name: with_registered_email
+
+  - name: pex_account
+    id_stitcher: models/pex_account_id_stitcher
+    id_types:
+      - sfdc_account_id
+      - pex_business_account_id
+      - pex_business_account_number
+      - dashboard_group_id
+
+    feature_views:
+      using_ids:
+        - id: pex_business_account_id
+          name: with_business_account_id
+
+  - name: pex_customer
+    id_stitcher: models/pex_customer_id_stitcher
+    id_types:
+      - pex_customer_id
+
+
+
+# The id types are inherited from the library package listed below.
+# To add / extend filters, check out the section on extends in id_types in documentation.
+id_types:
+  - name: user_id
+  - name: anonymous_id
+    filters:
+      - type: exclude
+        value: ""
+      - type: exclude
+        value: "unknown"
+      - type: exclude
+        value: "NaN"
+  - name: email
+    filters:
+        # Make sure it's a valid email
+      - type: include
+        regex: ".+@.+"
+        # Exclude internal PEX and Softjourn emails, known test emails and emails associated with customers we don't care to track (e.g. Postmates, Shipt, Flutterwave see pexSecurityUsersSummarizedExcluded)
+      - type: exclude
+        regex: ".+@pexcard.com" 
+      - type: exclude
+        regex: ".+@.+pexcard.com" 
+      - type: exclude
+        regex: ".+@softjourn.com"
+      - type: exclude
+        regex: ".+@.+softjourn.com" 
+
+      - type: exclude
+        regex: ".+@magnetik.com" 
+      - type: exclude
+        regex: ".+@chilipiper.com" 
+      - type: exclude
+        regex: ".+@thankyou.com" 
+      - type: exclude
+        regex: ".+@undertest.com" 
+      - type: exclude
+        regex: ".+@directiveconsulting.com" 
+      - type: exclude
+        value: "aleks@gmail.com"
+      - type: exclude
+        value: "emailone@i.com"
+      - type: exclude
+        value: "help@gslate.com"
+      #- type: exclude
+      #  sql: 
+      #    select: email
+      #    from: models/sfdcContactsToExclude
+      - type: exclude
+        sql: 
+          select: email
+          from: models/pexSecurityEmailsSummarizedExcluded
+
+  - name: pex_customer_id
+    filters:
+      - type: include
+        regex: "^[1-9][0-9]+$"
+      - type: exclude
+        sql: 
+          select: PLATFORMCUSTOMERID
+          from: models/pexSecurityCustomersSummarizedExcluded
+
+  - name: pex_identity_id
+
+  - name: pex_identitycontact_id
+
+  - name: dashboard_user_id
+    filters:
+      - type: include
+        regex: "^[1-9][0-9]+$"
+      - type: exclude
+        sql: 
+          select: userid
+          from: models/pexSecurityUsersSummarizedExcluded 
+  - name: dashboard_group_id
+    filters:
+      - type: include
+        regex: "^[1-9][0-9]+$"
+
+  - name: platform_applicant_id
+    filters:
+      - type: include
+        regex: "^[1-9][0-9]+$"
+      - type: exclude
+        sql: 
+          select: ApplicantUserId
+          from: models/pexAppInvitesExcluded 
+      - type: exclude
+        sql: 
+          select: ApplicantUserId
+          from: models/pexAppInvitesStartSiteExcluded 
+  - name: sfdc_lead_id
+
+  - name: sfdc_contact_id
+    #filters:
+    #  - type: exclude
+    #    sql: 
+    #      select: Id
+    #      from: models/sfdcContactsToExclude
+
+  - name: pex_business_account_id
+    filters:
+      - type: include
+        regex: "^[1-9][0-9]+$"
+  - name: pex_business_account_number
+    filters:
+      - type: include
+        regex: "^[1-9][0-9]+$"
+  - name: sfdc_account_id
+
+
+

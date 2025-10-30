@@ -1,0 +1,7 @@
+id,anonymous_id,user_id,timestamp,context_page_url,context_page_referrer
+'www-id-001','anon-www-101','john.doe@acmecorp.com','2025-06-15 10:30:00','https://www.pexcard.com/pricing','https://google.com/search?q=pex+card'
+'www-id-002','anon-www-102','jane.smith@techstart.com','2025-06-16 10:30:00','https://www.pexcard.com/features','https://google.com/search?q=business+cards'
+'www-id-003','anon-www-103','bob.johnson@businessinc.com','2025-06-17 10:30:00','https://www.pexcard.com/pricing','https://bing.com/search?q=expense+management'
+'www-id-004','anon-www-104','alice.williams@enterprise.com','2025-06-18 10:30:00','https://www.pexcard.com/features','https://www.pexcard.com/'
+'www-id-005','anon-www-105','charlie.brown@startup.net','2025-06-19 10:30:00','https://www.pexcard.com/pricing','https://www.pexcard.com/blog'
+

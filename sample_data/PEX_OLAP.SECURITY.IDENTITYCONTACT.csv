@@ -1,0 +1,7 @@
+IDENTITYCONTACTID,IdentityId,ContactInfo,ContactTypeId
+70001,30001,'john.doe@acmecorp.com',5
+70002,30002,'jane.smith@techstart.com',5
+70003,30003,'bob.johnson@businessinc.com',5
+70004,30004,'alice.williams@enterprise.com',5
+70005,30005,'charlie.brown@startup.net',5
+

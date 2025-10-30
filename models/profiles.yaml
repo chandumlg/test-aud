@@ -1,0 +1,58 @@
+# This is a sample file, for detailed reference see: https://www.rudderstack.com/docs/profiles/overview
+
+
+
+var_groups:
+  - name: default_vars
+    entity_key: user
+    vars:
+#      - entity_var:
+#          name: first_seen
+#          select: min(cast(timestamp as date))
+#          from: inputs/rsTracksWWW
+#          is_feature: false
+#      - entity_var:
+#          name: last_seen
+#          select: max(cast(timestamp as date))
+#          from: inputs/rsTracksWWW
+#          is_feature: false
+#      - entity_var:
+#          name: user_lifespan
+#          select: '{{user.last_seen}} - {{user.first_seen}}'
+#          description: Life Time Value of a customer
+#      - entity_var:
+#          name: days_activea
+#          select: count(distinct cast(timestamp as date))
+#          from: inputs/rsTracksWWW
+#          description: No. of days a customer was active
+      - entity_var:
+          name: platform_customer_id  ## needs further review, this should be scoped to event = login_success 
+          description: earliest associated platform customer id 
+          select: min(PLATFORMCUSTOMERID) 
+          from: models/pexCardholdersByCustomer
+      - entity_var:
+          name: platform_customer_name  ## needs further review, this should be scoped to event = login_success 
+          description: earliest associated platform customer name 
+          select: first_value(CUSTOMERNAME) 
+          from: models/pexCardholdersByCustomer
+          where: CUSTOMERNAME is not null
+          window:
+              order_by: 
+                - PLATFORMCUSTOMERID asc 
+      - entity_var:
+          name: last_dashboard_login
+          select: max(cast(timestamp as date))
+          from: inputs/rsTracksDashboard
+          description: Mostrecent dashboard login
+      - entity_var:
+          name: first_dashboard_login  ## needs further review, this should be scoped to event = login_success 
+          description: First dashboard login
+          select: min(cast(timestamp as date))
+          from: inputs/rsTracksDashboard
+          where: event = 'login_success'
+      - entity_var:
+          name: has_dashboard_login 
+          description: Has captured a dashboard login event
+          select: CASE WHEN count(*) > 0 THEN 1 ELSE 0 END
+          from: inputs/rsTracksDashboard
+          where: event = 'login_success'
